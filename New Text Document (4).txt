@@ -1,0 +1,39 @@
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const db = require('./db');
+
+const app = express();
+app.use(bodyParser.json());
+app.use(cors());
+
+// إدارة المنتجات
+app.get('/products', (req,res) => {
+  db.all("SELECT * FROM products", [], (err, rows) => { res.send(rows); });
+});
+app.post('/products', (req,res) => {
+  const { name, category, price, stock } = req.body;
+  db.run("INSERT INTO products (name, category, price, stock) VALUES (?,?,?,?)",
+    [name, category, price, stock], function(err){ res.send({id:this.lastID}); });
+});
+app.put('/products/:id', (req,res) => {
+  const { name, category, price, stock } = req.body;
+  db.run("UPDATE products SET name=?, category=?, price=?, stock=? WHERE id=?",
+    [name, category, price, stock, req.params.id], ()=>res.send({updated:true}));
+});
+
+// إدارة الموظفين
+app.post('/employees', (req,res) => {
+  const { name, role, password } = req.body;
+  db.run("INSERT INTO employees (name, role, password) VALUES (?,?,?)",
+    [name, role, password], function(err){ res.send({id:this.lastID}); });
+});
+app.post('/login', (req,res) => {
+  const { name, password } = req.body;
+  db.get("SELECT * FROM employees WHERE name=? AND password=?", [name,password], (err,row)=>{
+    if(row) res.send({success:true, employee:row});
+    else res.send({success:false});
+  });
+});
+
+app.listen(3000,()=>console.log('POS server running on port 3000'));

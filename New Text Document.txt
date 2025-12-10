@@ -1,0 +1,37 @@
+!DOCTYPE html
+html lang=ar
+head
+meta charset=UTF-8
+meta name=viewport content=width=device-width, initial-scale=1.0
+titleبرنامج كاشير متقدمtitle
+link rel=stylesheet href=style.css
+head
+body
+h1برنامج كاشير متقدمh1
+
+div id=login
+  h2تسجيل الدخولh2
+  input type=text id=username placeholder=اسم الموظف
+  input type=password id=password placeholder=كلمة المرور
+  button onclick=login()دخولbutton
+  p id=loginMsgp
+div
+
+div id=main style=displaynone;
+  h2إدارة المنتجاتh2
+  input type=text id=productName placeholder=اسم المنتج
+  input type=text id=productCategory placeholder=الفئة
+  input type=number id=productPrice placeholder=السعر
+  input type=number id=productStock placeholder=الكمية
+  button onclick=addProduct()إضافة المنتجbutton
+  ul id=productListul
+
+  h2الفاتورةh2
+  ul id=billListul
+  h3الإجمالي span id=total0span جh3
+  button onclick=printBill()طباعة الفاتورةbutton
+div
+
+script src=app.jsscript
+body
+html

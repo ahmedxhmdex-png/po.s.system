@@ -1,0 +1,85 @@
+let total = 0;
+let bill = [];
+
+function login() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  fetch('http://localhost:3000/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: username, password: password })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.success){
+      document.getElementById('login').style.display='none';
+      document.getElementById('main').style.display='block';
+      loadProducts();
+    } else {
+      document.getElementById('loginMsg').textContent='اسم المستخدم أو كلمة المرور غير صحيحة';
+    }
+  });
+}
+
+function loadProducts() {
+  fetch('http://localhost:3000/products')
+    .then(res => res.json())
+    .then(products => {
+      const list = document.getElementById('productList');
+      list.innerHTML = '';
+      products.forEach((p) => {
+        const li = document.createElement('li');
+        li.textContent = `${p.name} - ${p.price} ج - الكمية: ${p.stock}`;
+        li.onclick = () => addToBill(p);
+        list.appendChild(li);
+      });
+    });
+}
+
+function addProduct() {
+  const name = document.getElementById('productName').value;
+  const category = document.getElementById('productCategory').value;
+  const price = parseFloat(document.getElementById('productPrice').value);
+  const stock = parseInt(document.getElementById('productStock').value);
+
+  fetch('http://localhost:3000/products', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, category, price, stock })
+  })
+  .then(res => res.json())
+  .then(() => { loadProducts(); });
+}
+
+function addToBill(product) {
+  if(product.stock > 0){
+    bill.push(product);
+    total += product.price;
+    document.getElementById('total').textContent = total;
+    const billList = document.getElementById('billList');
+    const li = document.createElement('li');
+    li.textContent = `${product.name} - ${product.price} ج`;
+    billList.appendChild(li);
+
+    fetch(`http://localhost:3000/products/${product.id}`, {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name: product.name,
+        category: product.category,
+        price: product.price,
+        stock: product.stock -1
+      })
+    }).then(() => loadProducts());
+  } else {
+    alert('الكمية نفذت');
+  }
+}
+
+function printBill() {
+  let printContent = "فاتورة:\n";
+  bill.forEach(p => printContent += `${p.name} - ${p.price} ج\n`);
+  printContent += `الإجمالي: ${total} ج`;
+  alert(printContent);
+}
